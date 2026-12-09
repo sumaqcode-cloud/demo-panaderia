@@ -1,0 +1,195 @@
+/* ==========================================================================
+   Responsive — Plantilla 15 Panadería
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .hero { padding: 64px 0; }
+
+    .hero-grid,
+    .about-grid,
+    .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 44px;
+    }
+
+    .quick-grid { grid-template-columns: repeat(2, 1fr); }
+
+    .categories-grid { grid-template-columns: repeat(2, 1fr); }
+
+    .promo-card { grid-template-columns: 1fr; }
+
+    .promo-media { aspect-ratio: 2 / 1; min-height: 0; }
+
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+    }
+
+    .footer-brand { grid-column: 1 / -1; }
+}
+
+/* --- Navegación móvil ---------------------------------------------------- */
+@media (max-width: 960px) {
+    /* Sin backdrop-filter: evita que el header sea el bloque contenedor
+       del panel fixed y permite que el menú ocupe toda la pantalla. */
+    .site-header,
+    .site-header.is-scrolled {
+        background: var(--bg-light);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .menu-toggle {
+        display: flex;
+        position: relative;
+        z-index: 999;
+    }
+
+    .main-nav {
+        position: fixed;
+        inset: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: calc(var(--header-height) + 24px) 24px 48px;
+        background: var(--bg-light);
+        border-top: 1px solid var(--border-color);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 0.3s ease, visibility 0.3s ease;
+        overflow-y: auto;
+        z-index: 998;
+    }
+
+    .main-nav.active {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .main-nav a:not(.nav-cta) {
+        padding: 15px 4px;
+        font-size: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .main-nav a:not(.nav-cta)::after { display: none; }
+
+    .nav-cta {
+        margin-top: 20px;
+        justify-content: center;
+        padding: 15px 22px;
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .container { padding: 0 18px; }
+
+    .section { padding: 60px 0; }
+
+    .hero { padding: 48px 0; }
+
+    .hero h1 { font-size: 2.1rem; }
+
+    .hero-copy { font-size: 1rem; }
+
+    .hero-actions { flex-direction: column; align-items: stretch; }
+
+    .hero-actions .button { width: 100%; }
+
+    .quick-grid { grid-template-columns: 1fr; gap: 18px; }
+
+    .categories-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .category-card { padding: 22px 12px; }
+
+    .category-img { width: 74px; height: 74px; }
+
+    .category-name { font-size: 0.95rem; }
+
+    .products-grid { grid-template-columns: 1fr; }
+
+    .section-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .section-heading.centered { align-items: center; }
+
+    .filter-controls { width: 100%; }
+
+    .promo-content { padding: 30px 24px; }
+
+    .contact-form { padding: 26px 22px; }
+
+    .map-container { height: 360px; }
+
+    .map-card {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px 16px;
+    }
+
+    .footer-grid { grid-template-columns: 1fr; }
+
+    .footer-schedule li { font-size: 0.88rem; }
+
+    .brand-text { max-width: 200px; }
+
+    .business-name { font-size: 0.9rem; }
+
+    .tagline { font-size: 0.66rem; }
+
+    .floating-actions { right: 14px; bottom: 14px; gap: 10px; }
+
+    .floating-wa { padding: 14px; border-radius: 50%; }
+
+    .floating-wa span { display: none; }
+
+    .faq-item { padding: 0 18px; }
+
+    .faq-item summary { padding: 17px 0; font-size: 0.95rem; }
+
+    .testimonial-card { padding: 24px; }
+}
+
+/* --- Pantallas muy estrechas (320 px) ----------------------------------- */
+@media (max-width: 380px) {
+    .container { padding: 0 14px; }
+
+    .nav-wrap { gap: 10px; }
+
+    .brand { gap: 8px; }
+
+    .brand-logo {
+        width: 38px;
+        height: 38px;
+    }
+
+    .brand-text { max-width: 168px; }
+
+    .business-name { font-size: 0.84rem; }
+
+    .tagline { font-size: 0.62rem; }
+
+    .main-nav { padding-left: 18px; padding-right: 18px; }
+}
+
+/* --- Accesibilidad: menos movimiento ------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

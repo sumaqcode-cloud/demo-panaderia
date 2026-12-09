@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450" role="img" aria-label="Pastelería y tortas">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffdf9"/>
+      <stop offset="1" stop-color="#f4e8d6"/>
+    </linearGradient>
+    <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.6" fill="#e6d4ba"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <rect width="600" height="450" fill="url(#dots)" opacity="0.75"/>
+  <g transform="translate(300 189) scale(1.0714285714285714)">
+    <ellipse cx="0" cy="96" rx="96" ry="14" fill="#6b4226" opacity="0.10"/>
+    <path d="M-72 64 L0 -54 L72 64 Z" fill="#f6ddc7" stroke="#6b4226" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-58 36 L58 36" stroke="#d4a373" stroke-width="11"/>
+    <path d="M-42 12 L42 12" stroke="#e8b48a" stroke-width="10"/>
+    <path d="M-26 -12 L26 -12" stroke="#d4a373" stroke-width="9"/>
+    <circle cx="0" cy="-62" r="11" fill="#b03a2e" stroke="#6b4226" stroke-width="3"/>
+    <path d="M0 -72 C4 -82 12 -82 14 -76" fill="none" stroke="#4a7c3f" stroke-width="4" stroke-linecap="round"/></g>
+  <text x="300" y="360.42857142857144" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-weight="700" fill="#4a2e1a">Pastelería y tortas</text>
+  <text x="300" y="394.7142857142857" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#8d6e63">El Trigo de Oro</text>
+</svg>

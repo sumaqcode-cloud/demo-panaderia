@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-label="Desayuno tradicional">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffdf9"/>
+      <stop offset="1" stop-color="#f4e8d6"/>
+    </linearGradient>
+    <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.6" fill="#e6d4ba"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="600" fill="url(#bg)"/>
+  <rect width="1200" height="600" fill="url(#dots)" opacity="0.75"/>
+  <g transform="translate(600 252) scale(1.4285714285714286)">
+    <ellipse cx="0" cy="62" rx="120" ry="14" fill="#6b4226" opacity="0.10"/>
+    <ellipse cx="0" cy="52" rx="112" ry="26" fill="#fffdf9" stroke="#6b4226" stroke-width="4"/>
+    <circle cx="-34" cy="-2" r="42" fill="#d4a373" stroke="#6b4226" stroke-width="4"/>
+    <path d="M-62 -2 A28 28 0 0 1 -6 -2" fill="none" stroke="#fffdf9" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+    <path d="M40 -30 L100 -30 L94 40 L46 40 Z" fill="#fffdf9" stroke="#6b4226" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M100 -18 C124 -18 124 20 100 20" fill="none" stroke="#6b4226" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="70" cy="-30" rx="30" ry="9" fill="#8a5a3b" stroke="#6b4226" stroke-width="4"/>
+    <g stroke="#8a5a3b" stroke-width="4" stroke-linecap="round" opacity="0.55">
+      <path d="M58 -52 C54 -62 62 -66 58 -76"/><path d="M80 -52 C76 -62 84 -66 80 -76"/>
+    </g></g>
+  <text x="600" y="480.57142857142856" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="43" font-weight="700" fill="#4a2e1a">Desayuno tradicional</text>
+  <text x="600" y="526.2857142857142" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#8d6e63">El Trigo de Oro</text>
+</svg>

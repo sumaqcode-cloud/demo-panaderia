@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-label="Mapa ilustrado de la ubicación de la panadería en Arequipa">
+  <rect width="1200" height="500" fill="#f2e8d8"/>
+
+  <!-- Manzanas -->
+  <g fill="#fbf7ef" stroke="#e7d9c3" stroke-width="2">
+    <rect x="30" y="30" width="230" height="130" rx="10"/>
+    <rect x="30" y="210" width="230" height="110" rx="10"/>
+    <rect x="30" y="370" width="230" height="100" rx="10"/>
+    <rect x="320" y="30" width="200" height="130" rx="10"/>
+    <rect x="320" y="210" width="200" height="110" rx="10"/>
+    <rect x="320" y="370" width="200" height="100" rx="10"/>
+    <rect x="580" y="30" width="220" height="130" rx="10"/>
+    <rect x="580" y="210" width="220" height="110" rx="10"/>
+    <rect x="580" y="370" width="220" height="100" rx="10"/>
+    <rect x="860" y="30" width="310" height="130" rx="10"/>
+    <rect x="860" y="210" width="310" height="110" rx="10"/>
+    <rect x="860" y="370" width="310" height="100" rx="10"/>
+  </g>
+
+  <!-- Parque -->
+  <rect x="880" y="50" width="120" height="90" rx="10" fill="#dfe8cf" stroke="#cdd9b8" stroke-width="2"/>
+  <circle cx="915" cy="85" r="12" fill="#b9cba0"/>
+  <circle cx="955" cy="110" r="16" fill="#b9cba0"/>
+
+  <!-- Río -->
+  <path d="M-20 470 C 200 440, 360 500, 560 470 S 920 430, 1220 470" fill="none" stroke="#cfe0e3" stroke-width="26" stroke-linecap="round"/>
+
+  <!-- Calles -->
+  <g stroke="#fffdf9" stroke-width="26" stroke-linecap="round">
+    <path d="M0 180 H1200"/>
+    <path d="M0 340 H1200"/>
+    <path d="M290 0 V500"/>
+    <path d="M550 0 V500"/>
+    <path d="M830 0 V500"/>
+  </g>
+
+  <!-- Avenida principal -->
+  <path d="M-40 440 L1240 40" stroke="#e8dac5" stroke-width="40"/>
+  <path d="M-40 440 L1240 40" stroke="#fffdf9" stroke-width="30"/>
+  <path d="M-40 440 L1240 40" stroke="#d4a373" stroke-width="3" stroke-dasharray="14 14"/>
+
+  <!-- Marcador -->
+  <g transform="translate(600 238)">
+    <ellipse cx="0" cy="58" rx="30" ry="10" fill="rgba(74,46,26,0.16)"/>
+    <path d="M0 -58 C-29 -58 -50 -36 -50 -10 C-50 24 0 60 0 60 C0 60 50 24 50 -10 C50 -36 29 -58 0 -58 Z" fill="#6b4226"/>
+    <circle cx="0" cy="-12" r="18" fill="#d4a373"/>
+    <circle cx="0" cy="-12" r="8" fill="#fffdf9"/>
+  </g>
+
+  <!-- Brújula -->
+  <g transform="translate(1120 60)" fill="#7a6a5a" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="14" text-anchor="middle">
+    <circle r="24" fill="#fffdf9" stroke="#e7d9c3" stroke-width="2"/>
+    <path d="M0 -14 L6 6 L0 2 L-6 6 Z" fill="#6b4226"/>
+    <text y="38">N</text>
+  </g>
+</svg>
