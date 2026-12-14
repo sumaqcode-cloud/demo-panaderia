@@ -1,249 +1,126 @@
-/**
- * Catalog JS - 15 Panadería Template
- */
+/* =========================================================
+   catalog.js — Reloj del horno, vitrina, tortas, cupón y notas
+   ========================================================= */
+(function () {
+    'use strict';
+    var SC = window.SC, cfg = SC.cfg, esc = SC.esc;
 
-document.addEventListener('DOMContentLoaded', () => {
-    if (!config) return;
+    /* ---------- Reloj del horno ---------- */
+    var bakesBox = document.querySelector('[data-bakes]');
+    var nextTitle = document.querySelector('[data-next-title]');
+    var nextCount = document.querySelector('[data-next-count]');
+    var bakes = cfg.bakes || [];
+    var toMin = function (t) { var x = t.split(':'); return +x[0] * 60 + +x[1]; };
+    var label = function (t) {
+        var m = toMin(t), h = Math.floor(m / 60), mm = m % 60;
+        var suf = h < 12 ? 'a.m.' : 'p.m.';
+        var h12 = h % 12 === 0 ? 12 : h % 12;
+        return h12 + ':' + String(mm).padStart(2, '0') + ' ' + suf;
+    };
+    function limaMinutes() {
+        try {
+            var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Lima', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':');
+            return (+p[0] % 24) * 60 + (+p[1]);
+        } catch (e) { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+    }
+    function updateOven() {
+        if (!bakesBox || !bakes.length) return;
+        var now = limaMinutes();
+        var nextIdx = -1;
+        for (var i = 0; i < bakes.length; i++) { if (toMin(bakes[i].time) > now) { nextIdx = i; break; } }
+        bakesBox.innerHTML = bakes.map(function (b, i) {
+            var t = toMin(b.time);
+            var state = (now >= t && now < t + 45) ? 'now' : (now >= t ? 'done' : (i === nextIdx ? 'next' : 'later'));
+            var badge = { now: 'Saliendo ahora', done: 'Ya salió', next: 'Siguiente', later: 'Más tarde' }[state];
+            return '<li class="bake is-' + state + '"><span class="bake-time">' + label(b.time) + '</span>' +
+                '<span class="bake-dot" aria-hidden="true"></span>' +
+                '<strong>' + esc(b.name) + '</strong><small>' + badge + '</small></li>';
+        }).join('');
 
-    renderCategories();
-    renderProducts('all');
-    initFilters();
-    renderPromotions();
-    renderTestimonials();
-});
+        var target, when;
+        if (nextIdx === -1) { target = bakes[0]; when = (24 * 60 - now) + toMin(target.time); }
+        else { target = bakes[nextIdx]; when = toMin(target.time) - now; }
+        var hNow = bakes.filter(function (b) { var t = toMin(b.time); return now >= t && now < t + 45; })[0];
+        if (nextTitle) nextTitle.innerHTML = hNow ? 'Saliendo ahora: <em>' + esc(hNow.name.toLowerCase()) + '</em>' : 'Próxima horneada: <em>' + esc(target.name.toLowerCase()) + '</em>';
+        if (nextCount) {
+            var h = Math.floor(when / 60), m = when % 60;
+            nextCount.innerHTML = '<span class="type-label type-label-light">' + (nextIdx === -1 ? 'mañana a las ' : 'a las ') + label(target.time) + '</span>' +
+                '<strong>' + (h ? h + ' h ' : '') + m + ' min</strong>';
+        }
+    }
+    updateOven();
+    setInterval(updateOven, 30000);
 
-const config = window.siteConfig;
-
-const FALLBACK_IMAGE = 'assets/images/placeholder.svg';
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function imageTag(src, alt, extraClass = '') {
-    return `<img src="${src}" alt="${alt}" loading="lazy" decoding="async"
-        class="${extraClass}"
-        onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">`;
-}
-
-function renderCategories() {
-    const container = document.getElementById('categories-list');
-    if (!container || !config.categories) return;
-
-    container.innerHTML = config.categories.map(cat => `
-        <button type="button" class="category-card" data-category="${cat.id}" data-reveal>
-            <span class="category-img">
-                ${imageTag(cat.image, '')}
-            </span>
-            <span class="category-name">${cat.name}</span>
-        </button>
-    `).join('');
-
-    window.refreshReveal?.();
-}
-
-function renderProducts(filter) {
-    const container = document.getElementById('products-list');
-    if (!container || !config.products) return;
-
-    const filtered = filter === 'all'
-        ? config.products
-        : config.products.filter(p => p.category === filter);
-
-    if (filtered.length === 0) {
-        container.innerHTML = '<p class="empty-note">No hay productos disponibles en esta categoría.</p>';
-        return;
+    /* ---------- La vitrina ---------- */
+    var filters = document.querySelector('[data-filters]');
+    var grid = document.querySelector('[data-products]');
+    function render(cat) {
+        grid.innerHTML = (cfg.products || []).filter(function (p) { return cat === 'all' || p.category === cat; }).map(function (p, i) {
+            var msg = (cfg.messages.product || '') + p.name + ' (' + SC.money(p.price) + ' ' + p.per + ')';
+            return '<article class="product reveal" style="--tilt:' + ((i % 3) - 1) * 0.8 + 'deg">' +
+                '<div class="product-photo"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" width="800" height="600" loading="lazy">' +
+                    (p.tag ? '<span class="product-stamp">' + esc(p.tag) + '</span>' : '') + '</div>' +
+                '<div class="price-tag"><span class="hole" aria-hidden="true"></span><strong>' + SC.money(p.price) + '</strong><small>' + esc(p.per) + '</small></div>' +
+                '<div class="product-body">' +
+                    '<h3>' + esc(p.name) + '</h3>' +
+                    '<p>' + esc(p.description) + '</p>' +
+                    '<a class="separar" href="' + SC.waUrl(msg) + '" target="_blank" rel="noopener noreferrer">Separar →</a>' +
+                '</div>' +
+            '</article>';
+        }).join('');
+        SC.observeReveal(grid);
+    }
+    if (filters && grid) {
+        var cats = [{ id: 'all', name: 'Todo' }].concat(cfg.categories || []);
+        filters.innerHTML = cats.map(function (c) {
+            return '<button type="button" aria-pressed="' + (c.id === 'all') + '" data-cat="' + esc(c.id) + '">' + esc(c.name) + '</button>';
+        }).join('');
+        filters.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-cat]');
+            if (!b) return;
+            filters.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+            render(b.getAttribute('data-cat'));
+        });
+        render('all');
     }
 
-    container.innerHTML = filtered.map(prod => `
-        <article class="product-card" data-reveal>
-            <div class="product-image">
-                ${prod.featured ? '<span class="product-badge">Más pedido</span>' : ''}
-                ${imageTag(prod.image, prod.name)}
-            </div>
-            <div class="product-body">
-                <span class="product-cat">${getCategoryName(prod.category)}</span>
-                <h3>${prod.name}</h3>
-                <p class="product-desc">${prod.description}</p>
-                <div class="product-footer">
-                    <span class="product-price">${prod.price ? 'S/ ' + prod.price : 'Consultar'}</span>
-                    <a href="#" class="btn-buy-ws" data-whatsapp="product"
-                       aria-label="Consultar ${prod.name} por WhatsApp" title="Consultar por WhatsApp">
-                        <svg class="wa-icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg>
-                    </a>
-                </div>
-            </div>
-        </article>
-    `).join('');
-
-    window.refreshReveal?.();
-    initProductWhatsAppLinks();
-}
-
-function initFilters() {
-    const filterContainer = document.querySelector('.filter-controls');
-    if (!filterContainer || !config.products) return;
-
-    const activeCategories = [...new Set(config.products.map(p => p.category))];
-
-    activeCategories.forEach(catId => {
-        const cat = config.categories.find(c => c.id === catId);
-        if (!cat) return;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'filter-btn';
-        btn.dataset.filter = catId;
-        btn.textContent = cat.name;
-        btn.setAttribute('aria-pressed', 'false');
-        filterContainer.appendChild(btn);
-    });
-
-    const buttons = filterContainer.querySelectorAll('.filter-btn');
-    buttons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            buttons.forEach(b => {
-                b.classList.remove('active');
-                b.setAttribute('aria-pressed', 'false');
-            });
-            btn.classList.add('active');
-            btn.setAttribute('aria-pressed', 'true');
-            renderProducts(btn.dataset.filter);
-            announceFilter(btn);
-        });
-    });
-
-    initCategoryShortcuts(filterContainer);
-}
-
-function initCategoryShortcuts(filterContainer) {
-    document.querySelectorAll('.category-card[data-category]').forEach(card => {
-        card.addEventListener('click', () => {
-            const categoryId = card.dataset.category;
-            const target = filterContainer.querySelector(`.filter-btn[data-filter="${categoryId}"]`);
-
-            if (target) target.click();
-            else renderProducts(categoryId);
-
-            const productsSection = document.getElementById('productos');
-            if (productsSection) {
-                productsSection.scrollIntoView({
-                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
-}
-
-function announceFilter(btn) {
-    const status = document.getElementById('filter-status');
-    if (!status) return;
-
-    const count = document.querySelectorAll('#products-list .product-card').length;
-    const label = btn.dataset.filter === 'all' ? 'todas las categorías' : btn.textContent.trim();
-    status.textContent = `Mostrando ${count} ${count === 1 ? 'producto' : 'productos'} en ${label}.`;
-}
-
-function getCategoryName(id) {
-    const cat = config.categories.find(c => c.id === id);
-    return cat ? cat.name : id;
-}
-
-function initProductWhatsAppLinks() {
-    const productLinks = document.querySelectorAll('.btn-buy-ws[data-whatsapp="product"]');
-    productLinks.forEach(el => {
-        el.addEventListener('click', (e) => {
-            e.preventDefault();
-            const productName = el.closest('.product-card').querySelector('h3').textContent;
-            const message = (config.messages.product || 'Hola, deseo consultar disponibilidad de: ') + productName;
-            const url = `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}`;
-            window.open(url, '_blank', 'noopener');
-        });
-    });
-}
-
-function renderPromotions() {
-    const container = document.getElementById('promos-list');
-    if (!container) return;
-
-    const promos = config.promotions || [];
-
-    if (promos.length === 0) {
-        const section = document.getElementById('promos-section');
-        if (section) section.hidden = true;
-        return;
+    /* ---------- Tortas ---------- */
+    var fill = function (sel, list) {
+        var el = document.querySelector(sel);
+        if (!el) return;
+        (list || []).forEach(function (v) { var o = document.createElement('option'); o.value = o.textContent = v; el.appendChild(o); });
+    };
+    fill('[data-cake-select]', cfg.cakes);
+    fill('[data-size-select]', cfg.cakeSizes);
+    var days = cfg.cakeNoticeDays || 2;
+    var cd = document.querySelector('[data-cake-days]');
+    if (cd) cd.textContent = (days * 24) + ' h';
+    var cdate = document.querySelector('[data-cake-date]');
+    if (cdate) {
+        var d = new Date(); d.setDate(d.getDate() + days);
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        cdate.min = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
     }
 
-    container.innerHTML = promos.map(promo => `
-        <article class="promo-card" data-reveal>
-            <div class="promo-media">
-                ${imageTag(promo.image, promo.title)}
-            </div>
-            <div class="promo-content">
-                ${promo.validUntil ? `<span class="promo-badge">${promo.validUntil}</span>` : ''}
-                <h3>${promo.title}</h3>
-                <p>${promo.description}</p>
-                <a href="#" class="button button-primary" data-promo="${promo.title}">
-                    <svg class="wa-icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg>
-                    Pedir esta promo
-                </a>
-            </div>
-        </article>
-    `).join('');
-
-    window.refreshReveal?.();
-    initPromoWhatsAppLinks();
-}
-
-function initPromoWhatsAppLinks() {
-    document.querySelectorAll('[data-promo]').forEach(el => {
-        el.addEventListener('click', (e) => {
-            e.preventDefault();
-            const promoName = el.dataset.promo;
-            const message = (config.messages.promo || 'Hola, deseo aprovechar la promoción: ') + promoName;
-            const url = `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}`;
-            window.open(url, '_blank', 'noopener');
-        });
-    });
-}
-
-/* -------------------------------------------------------------------------
-   Testimonios de clientes
-   ------------------------------------------------------------------------- */
-function renderTestimonials() {
-    const container = document.getElementById('testimonials-list');
-    if (!container) return;
-
-    const testimonials = config.testimonials || [];
-
-    if (testimonials.length === 0) {
-        const section = document.getElementById('opiniones');
-        if (section) section.hidden = true;
-        return;
+    /* ---------- Cupón ---------- */
+    var pr = cfg.promo;
+    if (pr) {
+        var set = function (sel, v) { var el = document.querySelector(sel); if (el && v != null) el.textContent = v; };
+        set('[data-promo-title]', pr.title);
+        set('[data-promo-desc]', pr.description);
+        set('[data-promo-hours]', pr.hours);
+        set('[data-promo-price]', SC.money(pr.price).replace('.00', ''));
+        var img = document.querySelector('[data-promo-img]');
+        if (img && pr.image) img.src = pr.image;
     }
 
-    const initials = (name) => name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map(part => part.charAt(0).toUpperCase())
-        .join('');
-
-    const stars = (rating) => '★★★★★'.slice(0, Math.max(0, Math.min(5, rating)));
-
-    container.innerHTML = testimonials.map(item => `
-        <figure class="testimonial-card" data-reveal>
-            <div class="testimonial-rating" role="img" aria-label="Calificación: ${item.rating} de 5 estrellas">
-                <span aria-hidden="true">${stars(item.rating)}</span>
-            </div>
-            <blockquote><p>${item.text}</p></blockquote>
-            <figcaption>
-                <span class="testimonial-avatar" aria-hidden="true">${initials(item.name)}</span>
-                <span class="testimonial-author">
-                    <strong>${item.name}</strong>
-                    <small>${item.role}</small>
-                </span>
-            </figcaption>
-        </figure>
-    `).join('');
-
-    window.refreshReveal?.();
-}
+    /* ---------- Notas de clientes ---------- */
+    var notes = document.querySelector('[data-testimonials]');
+    if (notes) {
+        notes.innerHTML = (cfg.testimonials || []).map(function (t) {
+            return '<figure class="note reveal"><span class="pin" aria-hidden="true"></span>' +
+                '<blockquote>“' + esc(t.text) + '”</blockquote>' +
+                '<figcaption><strong>' + esc(t.name) + '</strong><span>' + esc(t.note) + '</span></figcaption></figure>';
+        }).join('');
+    }
+})();

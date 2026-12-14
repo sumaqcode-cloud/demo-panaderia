@@ -1,362 +1,196 @@
-/**
- * Main JS - 15 Panadería Template
- */
+/* =========================================================
+   main.js — Funciones comunes de la plantilla
+   SumaqCodeStudio · HTML, CSS y JavaScript puro
+   Lee todo desde config/site-config.js (window.siteConfig)
+   ========================================================= */
+(function () {
+    'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
-    initApp();
-});
+    document.documentElement.classList.add('js');
 
-function initApp() {
-    loadConfig();
-    initMobileMenu();
-    updateFooterYear();
-    initWhatsAppLinks();
-    initOpenStatus();
-    initScrollSpy();
-    initReveal();
-    initBackToTop();
-    initHeaderState();
-    renderSocialLinks();
-    initFloatingVisibility();
-}
+    var cfg = window.siteConfig || {};
 
-function loadConfig() {
-    const config = window.siteConfig;
-    if (!config) return;
+    /* ---------- Utilidades públicas (las usa catalog.js) ---------- */
+    var SC = window.SC = {
+        cfg: cfg,
+        get: function (path) {
+            return path.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, cfg);
+        },
+        waUrl: function (text) {
+            return 'https://wa.me/' + (cfg.whatsapp || '') + (text ? '?text=' + encodeURIComponent(text) : '');
+        },
+        money: function (v) {
+            var n = Number(v);
+            if (isNaN(n)) return v;
+            var parts = n.toFixed(2).split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return (cfg.currency || 'S/') + ' ' + parts.join('.');
+        },
+        esc: function (s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        },
+        reduceMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    };
 
-    document.querySelectorAll('[data-config]').forEach(el => {
-        const key = el.getAttribute('data-config');
-        if (config[key]) el.textContent = config[key];
+    /* ---------- Textos desde la configuración ---------- */
+    document.querySelectorAll('[data-config]').forEach(function (el) {
+        var v = SC.get(el.getAttribute('data-config'));
+        if (v != null && v !== '') el.textContent = v;
+    });
+    document.querySelectorAll('[data-config-html]').forEach(function (el) {
+        var v = SC.get(el.getAttribute('data-config-html'));
+        if (v != null && v !== '') el.innerHTML = v;
     });
 
-    document.querySelectorAll('[data-phone-link]').forEach(el => {
-        el.href = `tel:${config.phone}`;
+    /* ---------- Enlaces de contacto ---------- */
+    document.querySelectorAll('[data-wa]').forEach(function (a) {
+        var key = a.getAttribute('data-wa');
+        var msg = (cfg.messages && cfg.messages[key]) || key || '';
+        a.href = SC.waUrl(msg);
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+    });
+    document.querySelectorAll('[data-tel]').forEach(function (a) {
+        a.href = 'tel:+' + cfg.phone;
+    });
+    document.querySelectorAll('[data-mail]').forEach(function (a) {
+        if (!cfg.email) { a.closest('[data-hide-empty]') ? a.closest('[data-hide-empty]').remove() : a.remove(); return; }
+        a.href = 'mailto:' + cfg.email;
+    });
+    document.querySelectorAll('[data-map-link]').forEach(function (a) {
+        a.href = cfg.mapLink || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cfg.address + ', ' + cfg.city));
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+    });
+    document.querySelectorAll('iframe[data-map-embed]').forEach(function (f) {
+        f.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(cfg.address + ', ' + cfg.city) + '&z=16&output=embed';
     });
 
-    document.querySelectorAll('[data-email-link]').forEach(el => {
-        if (config.email) el.href = `mailto:${config.email}`;
+    /* ---------- Horarios ---------- */
+    document.querySelectorAll('[data-schedule]').forEach(function (list) {
+        list.innerHTML = (cfg.schedule || []).map(function (r) {
+            return '<li><span>' + SC.esc(r[0]) + '</span><strong>' + SC.esc(r[1]) + '</strong></li>';
+        }).join('');
     });
 
-    // Enlaces de WhatsApp con mensaje precargado (también funcionan sin JS si el navegador los conserva).
-    document.querySelectorAll('[data-whatsapp]').forEach(el => {
-        const type = el.getAttribute('data-whatsapp');
-        const message = (config.messages && config.messages[type]) || (config.messages && config.messages.general);
-        if (message) {
-            el.href = `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}`;
+    /* ---------- Abierto / Cerrado ---------- */
+    function openState() {
+        var oh = cfg.openingHours;
+        if (!oh || !oh.days) return null;
+        var now;
+        try {
+            var parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: oh.timezone || 'America/Lima', weekday: 'short',
+                hour: '2-digit', minute: '2-digit', hour12: false
+            }).formatToParts(new Date());
+            var map = {};
+            parts.forEach(function (p) { map[p.type] = p.value; });
+            var days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+            now = { day: days[map.weekday], min: (parseInt(map.hour, 10) % 24) * 60 + parseInt(map.minute, 10) };
+        } catch (e) {
+            var d = new Date();
+            now = { day: d.getDay(), min: d.getHours() * 60 + d.getMinutes() };
         }
-        el.target = '_blank';
-        el.rel = 'noopener noreferrer';
+        var today = oh.days[now.day];
+        if (!today) return { open: false };
+        var toMin = function (t) { var x = t.split(':'); return +x[0] * 60 + +x[1]; };
+        var o = toMin(today[0]), c = toMin(today[1]);
+        return { open: now.min >= o && now.min < c, closes: today[1], opens: today[0] };
+    }
+    var st = openState();
+    document.querySelectorAll('[data-open-status]').forEach(function (el) {
+        if (!st) { el.remove(); return; }
+        el.classList.add(st.open ? 'is-open' : 'is-closed');
+        el.textContent = st.open ? 'Abierto ahora · cierra ' + st.closes : 'Cerrado ahora';
     });
 
-    const scheduleList = document.getElementById('schedule-list');
-    if (scheduleList && config.schedule) {
-        scheduleList.innerHTML = config.schedule.map(item => `
-            <li><span>${item[0]}</span><span>${item[1]}</span></li>
-        `).join('');
-    }
-
-    document.querySelectorAll('[data-map-link]').forEach(el => {
-        if (config.mapLink) el.href = config.mapLink;
+    /* ---------- Redes sociales ---------- */
+    var ICONS = {
+        facebook: '<path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v7h4v-7H16l.5-4h-3V8.9c0-.6.3-.9 1-.9z"/>',
+        instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3"/>',
+        tiktok: '<path d="M16.5 3c.4 2.3 1.9 3.8 4.2 4v3.4c-1.6 0-3-.5-4.2-1.3v6.4a5.7 5.7 0 1 1-5.7-5.7c.3 0 .6 0 .9.1v3.5a2.3 2.3 0 1 0 1.4 2.1V3h3.4z"/>'
+    };
+    document.querySelectorAll('[data-social]').forEach(function (box) {
+        var s = cfg.social || {};
+        box.innerHTML = Object.keys(ICONS).filter(function (k) { return s[k]; }).map(function (k) {
+            return '<a href="' + SC.esc(s[k]) + '" target="_blank" rel="noopener noreferrer" aria-label="' + k + '">' +
+                '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' + ICONS[k] + '</svg></a>';
+        }).join('');
     });
 
-    // Solo se incrusta Google Maps cuando la página se sirve por HTTP/HTTPS.
-    // En local (file://, visores o previews) se conserva el mapa ilustrado.
-    const mapWrap = document.getElementById('map-wrap');
-    const canEmbedMap = /^https?:$/.test(window.location.protocol);
-    if (mapWrap && config.mapEmbedUrl && canEmbedMap) {
-        mapWrap.innerHTML = `<iframe src="${config.mapEmbedUrl}"
-            title="Ubicación de ${config.businessName}"
-            allowfullscreen
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"></iframe>`;
-    }
-}
-
-function initMobileMenu() {
-    const toggle = document.querySelector('.menu-toggle');
-    const nav = document.querySelector('.main-nav');
-    const links = document.querySelectorAll('.main-nav a');
-
-    if (!toggle || !nav) return;
-
-    const setOpen = (open) => {
-        nav.classList.toggle('active', open);
+    /* ---------- Menú móvil ---------- */
+    var toggle = document.querySelector('.menu-toggle');
+    var nav = document.getElementById('site-nav');
+    var overlay = document.querySelector('.nav-overlay');
+    function setMenu(open) {
+        if (!toggle || !nav) return;
+        document.body.classList.toggle('nav-open', open);
         toggle.setAttribute('aria-expanded', String(open));
-        toggle.setAttribute('aria-label', open ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
-        document.body.classList.toggle('menu-open', open);
+        toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    }
+    if (toggle && nav) {
+        toggle.addEventListener('click', function () { setMenu(!document.body.classList.contains('nav-open')); });
+        nav.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+        if (overlay) overlay.addEventListener('click', function () { setMenu(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+        window.addEventListener('resize', function () { if (window.innerWidth > 900) setMenu(false); });
+    }
+
+    /* ---------- Header al hacer scroll ---------- */
+    var header = document.querySelector('.site-header');
+    var ticking = false;
+    function onScroll() {
+        if (header) header.classList.toggle('is-scrolled', window.scrollY > 24);
+        ticking = false;
+    }
+    window.addEventListener('scroll', function () {
+        if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+    }, { passive: true });
+    onScroll();
+
+    /* ---------- Animación al aparecer ---------- */
+    SC.observeReveal = function (root) {
+        var els = (root || document).querySelectorAll('.reveal:not(.is-visible)');
+        if (SC.reduceMotion || !('IntersectionObserver' in window)) {
+            els.forEach(function (el) { el.classList.add('is-visible'); });
+            return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        els.forEach(function (el) { io.observe(el); });
     };
 
-    toggle.addEventListener('click', () => {
-        setOpen(toggle.getAttribute('aria-expanded') !== 'true');
-    });
-
-    links.forEach(link => {
-        link.addEventListener('click', () => setOpen(false));
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && nav.classList.contains('active')) {
-            setOpen(false);
-            toggle.focus();
-        }
-    });
-
-    window.addEventListener('resize', () => {
-        if (window.innerWidth > 960) setOpen(false);
-    });
-}
-
-function updateFooterYear() {
-    const yearEl = document.getElementById('current-year');
-    if (yearEl) yearEl.textContent = new Date().getFullYear();
-}
-
-function initWhatsAppLinks() {
-    const config = window.siteConfig;
-    if (!config) return;
-
-    document.querySelectorAll('[data-whatsapp]:not(.btn-buy-ws)').forEach(el => {
-        const type = el.getAttribute('data-whatsapp');
-        el.addEventListener('click', (e) => {
+    /* ---------- Formularios que envían a WhatsApp ---------- */
+    document.querySelectorAll('form[data-wa-form]').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
             e.preventDefault();
-            const message = (config.messages && config.messages[type]) || config.messages.general;
-            const url = `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}`;
-            window.open(url, '_blank', 'noopener');
+            if (!form.checkValidity()) { form.reportValidity(); return; }
+            var lines = [form.getAttribute('data-intro') || 'Hola, les escribo desde la web.'];
+            form.querySelectorAll('[data-label]').forEach(function (f) {
+                if ((f.type === 'radio' || f.type === 'checkbox') && !f.checked) return;
+                var v = (f.value || '').trim();
+                if (v && f.type === 'date') {
+                    var dp = v.split('-');
+                    var dd = new Date(+dp[0], +dp[1] - 1, +dp[2]);
+                    var wd = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][dd.getDay()];
+                    v = wd + ' ' + dp[2] + '/' + dp[1] + '/' + dp[0];
+                }
+                if (v) lines.push('• ' + f.getAttribute('data-label') + ': ' + v);
+            });
+            window.open(SC.waUrl(lines.join('\n')), '_blank', 'noopener');
+            var ok = form.querySelector('.form-status');
+            if (ok) ok.textContent = 'Abrimos WhatsApp con tu mensaje listo. Solo presiona enviar.';
         });
     });
-}
 
-/* -------------------------------------------------------------------------
-   Estado abierto / cerrado según config.openingHours
-   ------------------------------------------------------------------------- */
-function initOpenStatus() {
-    const badge = document.getElementById('open-status');
-    const config = window.siteConfig;
-    if (!badge || !config || !Array.isArray(config.openingHours)) return;
+    /* ---------- Año del footer ---------- */
+    document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
-    const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-
-    const toMinutes = (value) => {
-        const [hours, minutes] = value.split(':').map(Number);
-        return hours * 60 + minutes;
-    };
-
-    const formatTime = (value) => {
-        const [hours, minutes] = value.split(':').map(Number);
-        const suffix = hours < 12 ? 'a.m.' : 'p.m.';
-        const hour12 = hours % 12 === 0 ? 12 : hours % 12;
-        return `${hour12}:${String(minutes).padStart(2, '0')} ${suffix}`;
-    };
-
-    const findNextOpening = (now) => {
-        const nowMinutes = now.getHours() * 60 + now.getMinutes();
-
-        for (let offset = 0; offset < 8; offset += 1) {
-            const day = (now.getDay() + offset) % 7;
-            const rules = config.openingHours.filter(rule => rule.days.includes(day));
-
-            const next = rules
-                .map(rule => ({ rule, start: toMinutes(rule.open) }))
-                .filter(item => offset > 0 || item.start > nowMinutes)
-                .sort((a, b) => a.start - b.start)[0];
-
-            if (next) {
-                const dayLabel = offset === 0 ? 'hoy' : offset === 1 ? 'mañana' : `el ${DAY_NAMES[day]}`;
-                return { dayLabel, time: formatTime(next.rule.open) };
-            }
-        }
-
-        return null;
-    };
-
-    const update = () => {
-        const now = new Date();
-        const minutes = now.getHours() * 60 + now.getMinutes();
-        const today = config.openingHours.filter(rule => rule.days.includes(now.getDay()));
-        const current = today.find(rule => minutes >= toMinutes(rule.open) && minutes < toMinutes(rule.close));
-
-        badge.hidden = false;
-        badge.classList.toggle('is-open', Boolean(current));
-        badge.classList.toggle('is-closed', !current);
-
-        if (current) {
-            badge.textContent = 'Abierto ahora';
-            badge.title = `Cerramos a las ${formatTime(current.close)}`;
-        } else {
-            const next = findNextOpening(now);
-            badge.textContent = next ? `Cerrado · abre ${next.time}` : 'Cerrado ahora';
-            badge.title = next ? `Abrimos ${next.dayLabel} a las ${next.time}` : 'Consulta nuestros horarios';
-        }
-    };
-
-    update();
-    setInterval(update, 60000);
-}
-
-/* -------------------------------------------------------------------------
-   Sombra del header al hacer scroll
-   ------------------------------------------------------------------------- */
-function initHeaderState() {
-    const header = document.querySelector('.site-header');
-    if (!header) return;
-
-    const toggle = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-    toggle();
-    window.addEventListener('scroll', toggle, { passive: true });
-}
-
-/* -------------------------------------------------------------------------
-   Redes sociales del pie de página (desde config.social)
-   ------------------------------------------------------------------------- */
-const SOCIAL_META = {
-    facebook: { icon: 'icon-facebook', label: 'Facebook' },
-    instagram: { icon: 'icon-instagram', label: 'Instagram' },
-    tiktok: { icon: 'icon-tiktok', label: 'TikTok' }
-};
-
-function renderSocialLinks() {
-    const container = document.getElementById('footer-social');
-    const config = window.siteConfig;
-    if (!container || !config || !config.social) return;
-
-    const html = Object.entries(config.social)
-        .filter(([key, url]) => url && SOCIAL_META[key])
-        .map(([key, url]) => {
-            const meta = SOCIAL_META[key];
-            return `<a href="${url}" target="_blank" rel="noopener noreferrer"
-                aria-label="${meta.label} de ${config.businessName}" title="${meta.label}">
-                <svg aria-hidden="true" focusable="false"><use href="#${meta.icon}"></use></svg>
-            </a>`;
-        })
-        .join('');
-
-    container.innerHTML = html;
-    container.hidden = html.length === 0;
-}
-
-/* -------------------------------------------------------------------------
-   Resaltado del enlace activo según la sección visible
-   ------------------------------------------------------------------------- */
-function initScrollSpy() {
-    const links = [...document.querySelectorAll('.main-nav a[href^="#"]')]
-        .filter(link => link.getAttribute('href').length > 1);
-
-    if (!links.length) return;
-
-    const entries = links
-        .map(link => ({ link, section: document.getElementById(link.getAttribute('href').slice(1)) }))
-        .filter(entry => entry.section);
-
-    if (!entries.length) return;
-
-    const header = document.querySelector('.site-header');
-
-    const setActive = (activeLink) => {
-        links.forEach(link => {
-            const isActive = link === activeLink;
-            link.classList.toggle('active', isActive);
-            if (isActive) link.setAttribute('aria-current', 'true');
-            else link.removeAttribute('aria-current');
-        });
-    };
-
-    const update = () => {
-        const offset = window.scrollY + (header ? header.offsetHeight : 0) + 48;
-        let current = entries[0];
-
-        entries.forEach(entry => {
-            const top = entry.section.getBoundingClientRect().top + window.scrollY;
-            if (top <= offset) current = entry;
-        });
-
-        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-        if (atBottom) current = entries[entries.length - 1];
-
-        setActive(current.link);
-    };
-
-    let ticking = false;
-    const onScroll = () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => {
-            update();
-            ticking = false;
-        });
-    };
-
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', update);
-}
-
-/* -------------------------------------------------------------------------
-   Aparición suave al hacer scroll
-   ------------------------------------------------------------------------- */
-function initReveal() {
-    if (!('IntersectionObserver' in window)) {
-        document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('is-visible'));
-        return;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-        });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-
-    window.__revealObserver = observer;
-
-    document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach(el => observer.observe(el));
-}
-
-// Las tarjetas del catálogo se renderizan después: hay que observarlas de nuevo.
-window.refreshReveal = function () {
-    const pending = document.querySelectorAll('[data-reveal]:not(.is-visible)');
-
-    if (!('IntersectionObserver' in window) || !window.__revealObserver) {
-        pending.forEach(el => el.classList.add('is-visible'));
-        return;
-    }
-
-    pending.forEach(el => window.__revealObserver.observe(el));
-};
-
-/* -------------------------------------------------------------------------
-   Botón "volver arriba"
-   ------------------------------------------------------------------------- */
-function initBackToTop() {
-    const button = document.getElementById('back-to-top');
-    if (!button) return;
-
-    const toggle = () => {
-        button.hidden = window.scrollY < 600;
-    };
-
-    toggle();
-    window.addEventListener('scroll', toggle, { passive: true });
-
-    button.addEventListener('click', () => {
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-    });
-}
-
-/* -------------------------------------------------------------------------
-   Oculta las acciones flotantes al llegar al pie para no tapar el copyright
-   ------------------------------------------------------------------------- */
-function initFloatingVisibility() {
-    const actions = document.querySelector('.floating-actions');
-    const footer = document.querySelector('.site-footer');
-    if (!actions || !footer || !('IntersectionObserver' in window)) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-        const hidden = entry.isIntersecting;
-        actions.classList.toggle('is-hidden', hidden);
-        actions.inert = hidden;
-    }, { threshold: 0.15 });
-
-    observer.observe(footer);
-}
+    /* Después de que catalog.js dibuje su contenido */
+    document.addEventListener('DOMContentLoaded', function () { SC.observeReveal(); });
+})();

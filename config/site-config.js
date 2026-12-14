@@ -1,132 +1,93 @@
+/* =========================================================
+   Panadería El Trigo de Oro — Configuración central
+   Edita este archivo para personalizar la panadería sin tocar el HTML.
+   ========================================================= */
 window.siteConfig = {
-    businessName: 'PANADERÍA EL TRIGO DE ORO',
+    businessName: 'Panadería El Trigo de Oro',
     tagline: 'El sabor del pan recién horneado.',
+    since: '2009',
 
+    /* ---------- Contacto ---------- */
     phone: '51945625991',
     phoneDisplay: '+51 945 625 991',
     whatsapp: '51945625991',
-
     email: 'pedidos@eltrigodeoro.pe',
-    address: 'Calle San Francisco 142, Arequipa',
+    address: 'Calle San Francisco 142',
     city: 'Arequipa, Perú',
-
-    mapEmbedUrl: 'https://www.google.com/maps?q=Calle%20San%20Francisco%20142%2C%20Arequipa%2C%20Per%C3%BA&output=embed',
-    mapLink: 'https://www.google.com/maps/search/?api=1&query=Calle%20San%20Francisco%20142%2C%20Arequipa%2C%20Per%C3%BA',
+    currency: 'S/',
 
     schedule: [
-        ['Lunes - Sábado', '6:00 a.m. - 9:00 p.m.'],
-        ['Domingos', '6:30 a.m. - 1:00 p.m.']
+        ['Lunes a sábado', '6:00 a.m. – 9:00 p.m.'],
+        ['Domingos', '6:30 a.m. – 1:00 p.m.']
     ],
-
-    // Horario estructurado para calcular "Abierto / Cerrado" (0 = domingo).
-    openingHours: [
-        { days: [1, 2, 3, 4, 5, 6], open: '06:00', close: '21:00' },
-        { days: [0], open: '06:30', close: '13:00' }
-    ],
-
-    scheduleSummary: 'Lun - Sáb: 6 AM - 9 PM | Dom: Mañanas',
-
-    social: {
-        facebook: 'https://facebook.com/eltrigodeoro',
-        instagram: 'https://instagram.com/eltrigodeoro',
-        tiktok: 'https://tiktok.com/@eltrigodeoro'
+    openingHours: {
+        timezone: 'America/Lima',
+        days: {
+            0: ['06:30', '13:00'],
+            1: ['06:00', '21:00'], 2: ['06:00', '21:00'], 3: ['06:00', '21:00'],
+            4: ['06:00', '21:00'], 5: ['06:00', '21:00'], 6: ['06:00', '21:00']
+        }
     },
 
-    aboutText: 'En El Trigo de Oro horneamos con amor y tradición desde hace más de 15 años. Usamos masa madre, harinas seleccionadas y fermentaciones lentas para ofrecerte un pan crujiente por fuera, esponjoso por dentro y pasteles artesanales para celebrar cada momento.',
-    footerText: 'Panes artesanales, pastelería fina y bocaditos frescos todos los días.',
+    social: {
+        facebook: 'https://facebook.com/',
+        instagram: 'https://instagram.com/',
+        tiktok: 'https://tiktok.com/'
+    },
 
+    /* ---------- Reloj del horno: horneadas del día (hora de Lima) ---------- */
+    bakes: [
+        { time: '06:00', name: 'Pan francés y pan de yema' },
+        { time: '10:00', name: 'Hogazas de masa madre' },
+        { time: '12:00', name: 'Empanadas calientes' },
+        { time: '16:00', name: 'Pan de la tarde y croissants' }
+    ],
+
+    /* ---------- La vitrina ---------- */
     categories: [
-        { id: 'panes', name: 'Panes Tradicionales', image: 'assets/images/categories/panes.jpg' },
-        { id: 'masamadre', name: 'Masa Madre & Especiales', image: 'assets/images/categories/masamadre.jpg' },
-        { id: 'pasteleria', name: 'Pastelería & Tortas', image: 'assets/images/categories/pasteleria.jpg' },
-        { id: 'bocaditos', name: 'Bocaditos & Empanadas', image: 'assets/images/categories/bocaditos.jpg' }
+        { id: 'panes', name: 'Panes' },
+        { id: 'masamadre', name: 'Masa madre' },
+        { id: 'pasteleria', name: 'Pastelería' },
+        { id: 'bocaditos', name: 'Bocaditos' }
     ],
-
     products: [
-        {
-            name: 'Pan Ciabatta Artesanal (Docena)',
-            category: 'panes',
-            description: 'Corteza crujiente y miga aireada, ideal para sándwiches.',
-            price: '6.00',
-            image: 'assets/images/products/ciabatta.jpg',
-            featured: true
-        },
-        {
-            name: 'Hogaza de Masa Madre Campesina',
-            category: 'masamadre',
-            description: 'Fermentación en frío de 24 horas con harina integral y centeno.',
-            price: '14.00',
-            image: 'assets/images/products/hogaza.jpg',
-            featured: true
-        },
-        {
-            name: 'Torta Tres Leches Clásica',
-            category: 'pasteleria',
-            description: 'Bizcocho húmedo bañado en tres leches con canela y merengue.',
-            price: '45.00',
-            image: 'assets/images/products/tresleches.jpg',
-            featured: true
-        },
-        {
-            name: 'Croissant Francés de Mantequilla',
-            category: 'pasteleria',
-            description: '100% mantequilla pura, laminado a mano y horneado a primera hora.',
-            price: '5.50',
-            image: 'assets/images/products/croissant.jpg',
-            featured: true
-        },
-        {
-            name: 'Empanada de Carne Tradicional',
-            category: 'bocaditos',
-            description: 'Relleno jugoso de carne picada, aceituna, huevo y toque de limón.',
-            price: '6.50',
-            image: 'assets/images/products/empanada.jpg',
-            featured: false
-        },
-        {
-            name: 'Pan de Yema Tradicional (Docena)',
-            category: 'panes',
-            description: 'Suave y aromático con un toque de anís, recién horneado.',
-            price: '7.00',
-            image: 'assets/images/products/panyema.jpg',
-            featured: false
-        }
+        { name: 'Pan francés', category: 'panes', price: 4.5, per: 'la docena', description: 'Crujiente, del de toda la vida. Sale a las 6 a.m.', image: 'assets/images/categories/panes.jpg' },
+        { name: 'Pan de yema', category: 'panes', price: 7, per: 'la docena', description: 'Suave, con un toque de anís.', image: 'assets/images/products/panyema.jpg' },
+        { name: 'Ciabatta artesanal', category: 'panes', price: 6, per: 'la docena', description: 'Corteza crujiente y miga aireada, ideal para sánguches.', image: 'assets/images/products/ciabatta.jpg' },
+        { name: 'Hogaza campesina', category: 'masamadre', price: 14, per: 'la unidad', description: '24 h de fermentación en frío, harina integral y centeno.', image: 'assets/images/products/hogaza.jpg', tag: 'Estrella' },
+        { name: 'Pan de masa madre', category: 'masamadre', price: 12, per: 'la unidad', description: 'Corteza dorada, miga húmeda y sabor ligeramente ácido.', image: 'assets/images/categories/masamadre.jpg' },
+        { name: 'Croissant de mantequilla', category: 'pasteleria', price: 5.5, per: 'la unidad', description: '100 % mantequilla, laminado a mano.', image: 'assets/images/products/croissant.jpg' },
+        { name: 'Tres leches', category: 'pasteleria', price: 9, per: 'la porción', description: 'Bizcocho húmedo con canela y merengue.', image: 'assets/images/products/tresleches.jpg' },
+        { name: 'Pastelitos surtidos', category: 'pasteleria', price: 18, per: 'la caja de 6', description: 'Para el lonche o para regalar.', image: 'assets/images/categories/pasteleria.jpg' },
+        { name: 'Empanada de carne', category: 'bocaditos', price: 6.5, per: 'la unidad', description: 'Carne jugosa, aceituna, huevo y un toque de limón.', image: 'assets/images/products/empanada.jpg', tag: 'Calientitas' },
+        { name: 'Empanadas de queso', category: 'bocaditos', price: 5.5, per: 'la unidad', description: 'Queso andino derretido en masa hojaldrada.', image: 'assets/images/categories/bocaditos.jpg' }
     ],
 
-    promotions: [
-        {
-            title: 'Desayuno Tradicional',
-            description: '1 docena de panes mixtos + 2 empanadas de carne por solo S/ 16.00.',
-            image: 'assets/images/gallery/promo-desayuno.jpg',
-            validUntil: 'De 6:00 a.m. a 10:00 a.m.'
-        }
-    ],
+    /* ---------- Encargo de tortas ---------- */
+    cakes: ['Tres leches', 'Chocolate húmedo', 'Selva negra', 'Torta de fresa', 'Otra (te contamos)'],
+    cakeSizes: ['10 porciones', '15 porciones', '20 porciones', '30 porciones'],
+    cakeNoticeDays: 2,
 
+    /* ---------- Promoción ---------- */
+    promo: {
+        title: 'Desayuno tradicional',
+        description: '1 docena de pan mixto + 2 empanadas de carne.',
+        price: 16,
+        hours: 'Todos los días de 6:00 a 10:00 a.m.',
+        image: 'assets/images/gallery/promo-desayuno.jpg'
+    },
+
+    /* ---------- Opiniones (de ejemplo) ---------- */
     testimonials: [
-        {
-            name: 'Lucía M.',
-            role: 'Vecina del barrio',
-            rating: 5,
-            text: 'El pan de masa madre es otro nivel: corteza crujiente y miga súper suave. Ya soy clienta fija de los sábados.'
-        },
-        {
-            name: 'Carlos R.',
-            role: 'Pedido para cumpleaños',
-            rating: 5,
-            text: 'Encargué la torta tres leches para el cumpleaños de mi mamá y quedó espectacular. La atención fue de diez.'
-        },
-        {
-            name: 'Andrea P.',
-            role: 'Amante de la pastelería',
-            rating: 5,
-            text: 'Los croissants desaparecen en casa. Se nota que son de mantequilla de verdad y se hornean a primera hora.'
-        }
+        { name: 'Lucía M.', note: 'Vecina del barrio', text: 'El pan de masa madre es otro nivel: corteza crujiente y miga súper suave. Clienta fija de los sábados.' },
+        { name: 'Carlos R.', note: 'Encargó una torta', text: 'La tres leches para el cumpleaños de mi mamá quedó espectacular. Atención de diez.' },
+        { name: 'Andrea P.', note: 'Fan de los croissants', text: 'Los croissants desaparecen en casa. Se nota la mantequilla de verdad.' }
     ],
 
+    /* ---------- Mensajes de WhatsApp ---------- */
     messages: {
-        general: 'Hola, deseo consultar por los productos del día.',
-        order: 'Hola, deseo hacer un pedido de panadería/pastelería.',
-        product: 'Hola, deseo consultar disponibilidad de: ',
-        promo: 'Hola, deseo aprovechar la promoción: '
+        general: 'Hola, quisiera saber qué panes hay hoy.',
+        product: 'Hola, quiero separar: ',
+        promo: 'Hola, quiero el Desayuno tradicional de S/ 16.'
     }
 };
