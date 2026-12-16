@@ -42,6 +42,11 @@
         else { target = bakes[nextIdx]; when = toMin(target.time) - now; }
         var hNow = bakes.filter(function (b) { var t = toMin(b.time); return now >= t && now < t + 45; })[0];
         if (nextTitle) nextTitle.innerHTML = hNow ? 'Saliendo ahora: <em>' + esc(hNow.name.toLowerCase()) + '</em>' : 'Próxima horneada: <em>' + esc(target.name.toLowerCase()) + '</em>';
+        var heroNext = document.querySelector('[data-hero-next]');
+        if (heroNext) {
+            heroNext.innerHTML = hNow ? 'Saliendo ahora: <b>' + esc(hNow.name.toLowerCase()) + '</b>'
+                : 'Próxima horneada ' + (nextIdx === -1 ? 'mañana ' : '') + 'a las <b>' + label(target.time) + '</b>: ' + esc(target.name.toLowerCase());
+        }
         if (nextCount) {
             var h = Math.floor(when / 60), m = when % 60;
             nextCount.innerHTML = '<span class="type-label type-label-light">' + (nextIdx === -1 ? 'mañana a las ' : 'a las ') + label(target.time) + '</span>' +

@@ -1,6 +1,6 @@
 # Créditos de las imágenes
 
-Las fotos de esta plantilla son de **Pexels** y se usan bajo la
+La portada (`hero/horno-panes.webp`) es de **Unsplash** ([foto](https://unsplash.com/photos/p5eTjkqVcBg), licencia Unsplash). El resto de fotos de esta plantilla son de **Pexels** y se usan bajo la
 [licencia de Pexels](https://www.pexels.com/license/) (gratuitas, sin atribución
 obligatoria). Se recortaron y optimizaron para las proporciones de cada sección.
 
